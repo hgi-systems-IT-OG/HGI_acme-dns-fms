@@ -14,6 +14,8 @@
 #      ACME_DNS_URL         URL des hgi-DNS-Dienstes
 #      ACME_DNS_CLIENT      Clientname / Schlüssel beim DNS-Dienst
 #      ACME_DNS_KEY
+#      ACME_PROPAGATION_TIMEOUT  optional: so viele Sekunden wartet lego, bis der Prüfwert im DNS
+#                           sichtbar ist (Vorgabe 300)
 #  Gelesen wird mit der 1Password CLI (op run --environment) über einen Service Account, der NUR
 #  dieses Environment sieht.
 #

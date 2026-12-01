@@ -34,6 +34,8 @@ Danach startet ein LaunchDaemon täglich um 03:00 die Erneuerung. lego erneuert 
 
 **Achtung CNAME-Kette:** lego folgt dem CNAME bis zum Ende und schreibt den Prüfwert dorthin. Zeigt das CNAME-Ziel selbst weiter, etwa über einen Platzhalter-Eintrag `*.hgisystems.com`, lehnt der DNS-Dienst den Namen ab. Der Modus Pruefen erkennt das und bricht mit einem Hinweis ab.
 
+**DNS-Prüfung:** lego prüft vor der Anfrage bei Let's Encrypt, ob der Prüfwert sichtbar ist, und fragt dafür Cloudflare (`1.1.1.1`), nicht den DNS-Server des Kunden. Dessen Cache kann sonst noch die Antwort des Platzhalters liefern. lego wartet bis zu 300 s; mit `ACME_PROPAGATION_TIMEOUT` (Sekunden) im Environment lässt sich das ändern.
+
 ## Was auf dem Server liegt
 
 | Ort | Inhalt |

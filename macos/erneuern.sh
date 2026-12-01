@@ -27,10 +27,17 @@ environment_laden || { echo 'Zugänge aus 1Password nicht lesbar'; exit 1; }
 export HTTPREQ_ENDPOINT="$ACME_DNS_URL"
 export HTTPREQ_USERNAME="$ACME_DNS_CLIENT"
 export HTTPREQ_PASSWORD="$ACME_DNS_KEY"
+# lego wartet sonst nur 60 s, bis der Prüfwert sichtbar ist. Im Environment änderbar.
+export HTTPREQ_PROPAGATION_TIMEOUT="${ACME_PROPAGATION_TIMEOUT:-300}"
 
 # RSA wie unter Windows; --no-bundle, damit .crt nur das Server-Zertifikat enthält und die
 # Zwischenzertifikate getrennt in .issuer.crt liegen (so will es fmsadmin certificate import).
-lego_basis=(run --accept-tos --key-type RSA2048 --no-bundle --dns httpreq -d "$FMS_DOMAIN")
+# --dns.resolvers: lego prüft den Prüfwert sonst über den DNS-Server des Kunden (/etc/resolv.conf).
+# Hat der die Antwort des Platzhalters *.acme.hgisystems.com noch im Cache, sieht er den neuen
+# Eintrag erst nach dessen TTL und lego bricht ab ("did not return the expected TXT record ...:
+# placeholder"). Mit Cloudflare wie im Modus Pruefen; win-acme fragt ebenfalls öffentliche Resolver.
+lego_basis=(run --accept-tos --key-type RSA2048 --no-bundle --dns httpreq
+            --dns.resolvers "$DNS_SERVER:53" -d "$FMS_DOMAIN")
 
 if [ $STAGING = 1 ]; then
     pfad="$ORDNER/lego-staging"
