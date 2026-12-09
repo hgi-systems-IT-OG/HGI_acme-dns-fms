@@ -33,6 +33,9 @@ SCHLUESSELBUND=/Library/Keychains/System.keychain
 SCHLUESSELBUND_DIENST=hgi-fms-zertifikat
 SCHLUESSELBUND_KONTO=service-account
 FMS_DIENST=system/com.filemaker.fms     # LaunchDaemon von FileMaker Server
+FMS_CSTORE="/Library/FileMaker Server/CStore"   # hier liest FileMaker Server die Dateien für den Import
+FMS_BENUTZER=fmserver                   # Benutzer / Gruppe des Server-Prozesses
+FMS_GRUPPE=fmsadmin
 DNS_SERVER=1.1.1.1                      # Cloudflare, unabhängig vom DNS-Server des Kunden
 
 export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin

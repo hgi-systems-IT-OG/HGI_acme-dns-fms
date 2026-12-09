@@ -104,14 +104,30 @@ log "Offene Datenbanken: $(offene_dateien)"
 
 if [ $DRY_RUN = 1 ]; then
     launchctl print "$FMS_DIENST" >/dev/null 2>&1 || fail "LaunchDaemon $FMS_DIENST nicht gefunden, Neustart wäre nicht möglich" 40
+    [ -d "$FMS_CSTORE" ] || fail "$FMS_CSTORE fehlt, Import wäre nicht möglich" 20
+    id "$FMS_BENUTZER" >/dev/null 2>&1 || fail "Benutzer $FMS_BENUTZER fehlt, Import wäre nicht möglich" 20
     log "DRY-RUN: würde importieren, $(offene_dateien) Datenbank(en) schließen (Vorwarnung $CLOSE_WARN_SEC s), auf das Schließen warten und $FMS_DIENST neu starten."
     log '===== Ende (DRY-RUN, nichts geändert) ====='
     exit 0
 fi
 
 # ===== 2. Import =====
-ausgabe=$(fms certificate import "$CERT" --keyfile "$KEY" --intermediateCA "$CHAIN" -y 2>&1)
+# fmsadmin läuft als root, die Dateien liest aber der Server-Prozess (fmserver). Aus dem nur für
+# root lesbaren $ORDNER scheitert das mit Error 20408 (File read error), aus /tmp (Verweis auf
+# /private/tmp) mit Error 20405. Deshalb eine Kopie in CStore, die gleich danach gelöscht wird.
+KOPIE="$FMS_CSTORE/hgi-import"
+rm -rf "$KOPIE"
+if ! { mkdir -m 750 "$KOPIE" &&
+       cp "$CERT" "$KOPIE/$(basename "$CERT")" && cp "$KEY" "$KOPIE/$(basename "$KEY")" &&
+       cp "$CHAIN" "$KOPIE/$(basename "$CHAIN")" &&
+       chown -R "$FMS_BENUTZER:$FMS_GRUPPE" "$KOPIE" && chmod 640 "$KOPIE"/*; }; then
+    rm -rf "$KOPIE"
+    fail "Kopie für den Import in $KOPIE nicht anlegbar - KEIN Neustart" 20
+fi
+ausgabe=$(fms certificate import "$KOPIE/$(basename "$CERT")" --keyfile "$KOPIE/$(basename "$KEY")" \
+          --intermediateCA "$KOPIE/$(basename "$CHAIN")" -y 2>&1)
 rc=$?
+rm -rf "$KOPIE"
 log "fmsadmin certificate import: $(echo "$ausgabe" | tr '\n' ' ')"
 [ $rc -eq 0 ] || fail "Import fehlgeschlagen (ExitCode $rc) - KEIN Neustart" 20
 

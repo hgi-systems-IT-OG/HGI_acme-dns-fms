@@ -52,5 +52,5 @@ Danach startet ein LaunchDaemon täglich um 03:00 die Erneuerung. lego erneuert 
 | `installieren.sh` | Einstieg: lädt das Release, prüft die Prüfsumme, startet die Einrichtung (im Release als `installieren-macos.sh`) |
 | `einrichten.sh` | die Einrichtung in den vier Modi |
 | `erneuern.sh` | vom LaunchDaemon aufgerufen: Zugänge aus 1Password lesen, lego starten |
-| `import.sh` | von lego nach einer Erneuerung aufgerufen: prüfen, importieren, Datenbanken schließen, nur bei Erfolg neu starten, prüfen |
+| `import.sh` | von lego nach einer Erneuerung aufgerufen: prüfen, importieren, Datenbanken schließen, nur bei Erfolg neu starten, prüfen. Für den Import kopiert es die Dateien kurz nach `/Library/FileMaker Server/CStore/hgi-import` (lesbar für `fmserver`), danach wird die Kopie gelöscht. |
 | `gemeinsam.sh` | Pfade, Schlüsselbund, 1Password, DNS-Dienst |
